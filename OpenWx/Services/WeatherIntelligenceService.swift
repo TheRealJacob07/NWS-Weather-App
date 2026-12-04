@@ -86,9 +86,27 @@ final class WeatherIntelligenceService: ObservableObject {
             let days = daily.map { day in
                 let hi = day.high.map { "H\($0)°" } ?? ""
                 let lo = day.low.map { "L\($0)°" } ?? ""
-                return "\(day.dayName): \(day.shortForecast) \(hi)\(lo)\(day.precipChance > 0 ? " \(day.precipChance)%" : "")"
+                let precip = day.precipChance > 0 ? ", \(day.precipChance)% chance of precipitation" : ""
+                return "\(day.dayName): \(day.shortForecast) \(hi) \(lo)\(precip)"
             }
-            lines.append("Week ahead: \(days.joined(separator: " | "))")
+            lines.append("7-day forecast: \(days.joined(separator: " | "))")
+        }
+
+        // Spell out precipitation explicitly so the model can't conclude
+        // "no rain" from a dry next few hours while the week shows storms.
+        let wetHours = hourly.prefix(12).filter { $0.precipChance >= 20 }
+        if let first = wetHours.first {
+            let peak = wetHours.map(\.precipChance).max() ?? first.precipChance
+            lines.append("Rain timing: precipitation possible starting \(first.timeLabel) (up to \(peak)% in the next 12 hours).")
+        } else if !hourly.isEmpty {
+            lines.append("Rain timing: dry for the next 12 hours.")
+        }
+        let wetDays = daily.filter { $0.precipChance >= 30 }
+        if !wetDays.isEmpty {
+            let list = wetDays.map { "\($0.dayName) \($0.precipChance)% (\($0.shortForecast))" }
+            lines.append("Rain expected later this week: \(list.joined(separator: ", ")).")
+        } else if !daily.isEmpty {
+            lines.append("No significant rain in the 7-day forecast.")
         }
 
         let newBrief = lines.joined(separator: "\n")
@@ -113,9 +131,12 @@ final class WeatherIntelligenceService: ObservableObject {
             let prompt = """
             Write a friendly 2-3 sentence weather briefing for right now. Lead \
             with what matters most (any alerts first, then rain/snow timing, \
-            then temperature trend). If the data lists no alerts, do not \
-            mention alerts at all — never say "no alerts". No greetings, no \
-            emoji, no headers.
+            then temperature trend). Use the "Rain timing" and "Rain expected \
+            later this week" lines: if it's dry now but rain is coming later, \
+            say so and name the day. Never say rain isn't expected if any day \
+            in the 7-day forecast shows rain or storms. If the data lists no \
+            alerts, do not mention alerts at all — never say "no alerts". No \
+            greetings, no emoji, no headers.
             """
             let stream = session.streamResponse(to: prompt)
             for try await partial in stream {
@@ -191,7 +212,9 @@ final class WeatherIntelligenceService: ObservableObject {
         using ONLY the data below. Be concise, conversational, and practical. \
         If asked about something the data can't answer (other locations, far \
         future, non-weather topics), say so briefly. Never invent numbers. \
-        Treat any safety-relevant alerts as the top priority.
+        Treat any safety-relevant alerts as the top priority. When talking \
+        about rain, distinguish the next few hours from later days, and never \
+        claim no rain is expected when the 7-day forecast shows precipitation.
 
         CURRENT NWS DATA:
         \(contextBrief)

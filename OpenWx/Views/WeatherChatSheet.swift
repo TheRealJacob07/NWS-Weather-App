@@ -46,13 +46,10 @@ struct WeatherChatSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "lock.shield")
-                            .font(.caption2.weight(.semibold))
-                        Text("On-device")
-                            .font(.caption2.weight(.semibold))
-                    }
-                    .foregroundStyle(.white.opacity(0.45))
+                    Image(systemName: "lock.shield")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .accessibilityLabel("Runs on-device")
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
