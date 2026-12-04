@@ -134,16 +134,20 @@ a:hover { text-decoration: underline; }
 .hero-phone .device { position: absolute; top: 0; left: 0; right: 0; }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 
-/* ================= Device frame around real screenshots ================= */
+/* ================= Official Apple iPhone 17 Pro bezel around real screenshots =================
+   Bezel PNG is 1350x2760 with a 1206x2622 screen opening at (72, 69) — the exact simulator capture size. */
 .device {
-  position: relative; width: 100%; aspect-ratio: 1206 / 2622; border-radius: 15.5% / 7.2%; padding: 3.2%;
-  background: linear-gradient(140deg, #4a4a50 0%, #1d1d21 18%, #0d0d0f 50%, #26262b 85%, #4a4a50 100%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 40px 90px -30px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.6);
+  position: relative; width: 100%; aspect-ratio: 1350 / 2760;
+  filter: drop-shadow(0 40px 60px rgba(0,0,0,0.65));
 }
-.device img { width: 100%; height: 100%; object-fit: cover; border-radius: 13% / 6%; background: #0b0d1a; }
-.device::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,0.1), transparent 28%); }
-/* Dynamic Island (simulator captures don't include it) */
-.device::before { content: ""; position: absolute; z-index: 2; top: 2.95%; left: 50%; transform: translateX(-50%); width: 29.5%; height: 4%; border-radius: 999px; background: #000; }
+.device img {
+  position: absolute; left: 5.333%; top: 2.5%; width: 89.333%; height: 95%;
+  object-fit: cover; border-radius: 11% / 5.2%; background: #0b0d1a;
+}
+.device::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url("iphone-17-pro-bezel.png") center / 100% 100% no-repeat;
+}
 
 /* ================= Screens showcase ================= */
 section { position: relative; padding: 110px 0; }
@@ -214,3 +218,12 @@ footer p { margin: 6px auto; max-width: 640px; }
 .doc .meta { color: var(--text-3); margin: 0 0 36px; }
 .doc h2 { font-size: 22px; margin: 36px 0 8px; }
 .doc p, .doc li { color: #d0d0d6; }
+
+/* ================= TestFlight beta badge (matches the App Store badge) ================= */
+.tf-badge {
+  display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 18px 0 12px;
+  border-radius: 12px; background: #000; border: 1.5px solid #a6a6a6; color: #fff; text-decoration: none;
+}
+.badge.tf-badge img { height: 34px; width: 34px; border-radius: 8px; }
+.tf-badge span { display: flex; flex-direction: column; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+.tf-badge small { font-size: 11px; font-weight: 500; letter-spacing: 0; margin-bottom: 3px; }
