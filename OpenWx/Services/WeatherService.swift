@@ -124,6 +124,19 @@ final class WeatherService: ObservableObject {
                     from: "\(stationURL)/observations/latest"
                 )
                 let props = latestObservation.properties
+                // The nearest station often reports a null humidity/dew point
+                // (sensor outage or QC hold). Borrow those from the closest
+                // other station that has a recent reading instead of "--".
+                var humidityValue = props.relativeHumidity.value
+                var dewpointValue = props.dewpoint.value
+                if humidityValue == nil || dewpointValue == nil {
+                    let fallback = await nearbyMoisture(
+                        stationURLs: Array(stationCollection.observationStationURLs.dropFirst().prefix(6))
+                    )
+                    if humidityValue == nil { humidityValue = fallback?.humidity }
+                    if dewpointValue == nil { dewpointValue = fallback?.dewpoint }
+                }
+                guard activeLoadID == loadID else { return }
                 currentObservation = CurrentObservationSummary(
                     temperatureValue: fahrenheitValue(forCelsius: props.temperature?.value),
                     feelsLike: feelsLikeText(
@@ -131,11 +144,11 @@ final class WeatherService: ObservableObject {
                         windChill: props.windChill?.value,
                         temperature: props.temperature?.value
                     ),
-                    humidity: humidityText(for: props.relativeHumidity.value),
+                    humidity: humidityText(for: humidityValue),
                     windSpeed: windSpeedText(for: props.windSpeed.value, unitCode: props.windSpeed.unitCode),
                     windDirection: windCardinalDirection(for: props.windDirection.value),
                     barometer: barometerText(for: props.barometricPressure.value),
-                    dewpoint: dewpointText(for: props.dewpoint.value),
+                    dewpoint: dewpointText(for: dewpointValue),
                     visibility: visibilityText(for: props.visibility.value),
                     lastUpdate: lastUpdatedText(from: props.timestamp, timeZone: timeZone)
                 )
@@ -321,6 +334,35 @@ final class WeatherService: ObservableObject {
         guard let celsius else { return "--" }
         let fahrenheit = Measurement(value: celsius, unit: UnitTemperature.celsius).converted(to: .fahrenheit).value
         return "\(fahrenheit.formatted(.number.precision(.fractionLength(0))))°"
+    }
+
+    /// Fetches the latest observation from nearby stations in parallel and
+    /// returns humidity/dew point from the closest one (in NWS's distance
+    /// order) that reported them within the last 3 hours.
+    private func nearbyMoisture(stationURLs: [String]) async -> (humidity: Double?, dewpoint: Double?)? {
+        guard !stationURLs.isEmpty else { return nil }
+        let results = await withTaskGroup(of: (Int, NWSLatestObservationProperties?).self) { group in
+            for (index, url) in stationURLs.enumerated() {
+                group.addTask {
+                    let response: NWSLatestObservationResponse? = try? await self.fetchJSON(
+                        from: "\(url)/observations/latest"
+                    )
+                    return (index, response?.properties)
+                }
+            }
+            var collected: [(Int, NWSLatestObservationProperties?)] = []
+            for await result in group { collected.append(result) }
+            return collected.sorted { $0.0 < $1.0 }.compactMap(\.1)
+        }
+
+        let cutoff = Date().addingTimeInterval(-3 * 3600)
+        let iso = ISO8601DateFormatter()
+        for props in results {
+            guard let date = iso.date(from: props.timestamp), date >= cutoff,
+                  let humidity = props.relativeHumidity.value else { continue }
+            return (humidity, props.dewpoint.value)
+        }
+        return nil
     }
 
     private func humidityText(for value: Double?) -> String {

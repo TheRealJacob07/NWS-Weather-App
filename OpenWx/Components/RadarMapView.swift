@@ -11,12 +11,16 @@ struct RadarMapView: UIViewRepresentable {
     let alertPolygons: [AlertPolygon]
     let stormMarkers: [StormMarker]
     let showsLightning: Bool
+    /// Draws interstates and major highways above the radar (RadarScope-style).
+    let showsRoads: Bool
     let onSelectRadarSite: (RadarSite) -> Void
     let configuration: RadarLayerConfiguration?
     let spanDelta: Double
     /// When true, the historical loop frame replaces the live WMS product.
     let timelineActive: Bool
     let timelineFrameSource: RadarFrameSource
+    /// Every loop frame. Each gets its own always-loaded map layer.
+    let timelineFrameSources: [RadarFrameSource]
     /// Crossfade between loop frames (used during playback).
     let timelineAnimatesTransitions: Bool
     let onMapRegionChanged: ((MKMapRect, Int) -> Void)?
@@ -55,6 +59,7 @@ struct RadarMapView: UIViewRepresentable {
         context.coordinator.onMapRegionChanged = onMapRegionChanged
         context.coordinator.onMapTap = onMapTap
         context.coordinator.onSelectStormMarker = onSelectStormMarker
+        updateRoadOverlay(on: mapView, coordinator: context.coordinator)
         updateOverlay(on: mapView, coordinator: context.coordinator)
         updateLightningOverlay(on: mapView, coordinator: context.coordinator)
         updateTimelineOverlay(on: mapView, coordinator: context.coordinator)
@@ -70,6 +75,7 @@ struct RadarMapView: UIViewRepresentable {
         context.coordinator.onMapRegionChanged = onMapRegionChanged
         context.coordinator.onMapTap = onMapTap
         context.coordinator.onSelectStormMarker = onSelectStormMarker
+        updateRoadOverlay(on: mapView, coordinator: context.coordinator)
         updateOverlay(on: mapView, coordinator: context.coordinator)
         updateLightningOverlay(on: mapView, coordinator: context.coordinator)
         updateTimelineOverlay(on: mapView, coordinator: context.coordinator)
@@ -102,7 +108,7 @@ struct RadarMapView: UIViewRepresentable {
         if let configuration {
             let overlay = NWSRadarTileOverlay(configuration: configuration)
             overlay.canReplaceMapContent = false
-            mapView.addOverlay(overlay, level: .aboveLabels)
+            addRadarLayer(overlay, to: mapView, coordinator: coordinator)
             coordinator.radarOverlay = overlay
         }
 
@@ -116,7 +122,7 @@ struct RadarMapView: UIViewRepresentable {
             guard coordinator.lightningOverlay == nil else { return }
             let overlay = NWSRadarTileOverlay(configuration: RadarOverlayLayer.lightningConfiguration)
             overlay.canReplaceMapContent = false
-            mapView.addOverlay(overlay, level: .aboveLabels)
+            addRadarLayer(overlay, to: mapView, coordinator: coordinator)
             coordinator.lightningOverlay = overlay
         } else if let overlay = coordinator.lightningOverlay {
             mapView.removeOverlay(overlay)
@@ -187,76 +193,91 @@ struct RadarMapView: UIViewRepresentable {
         coordinator.stormMarkerIDs = ids
     }
 
-    // MARK: - Timeline (historical loop) overlay
+    // MARK: - Layer ordering
 
-    /// Double-buffered loop frames: the next frame loads into the hidden
-    /// back overlay, then the two renderers crossfade — no flicker between
-    /// frames, RadarScope-style. Falls back to an instant swap while
-    /// scrubbing (crossfades would lag behind the finger).
+    /// Radar imagery sits above the base map's roads but below its labels,
+    /// and always under the road overlay so highways stay visible on top of
+    /// the precipitation.
+    private func addRadarLayer(_ overlay: MKOverlay, to mapView: MKMapView, coordinator: Coordinator) {
+        if let roads = coordinator.roadOverlay {
+            mapView.insertOverlay(overlay, below: roads)
+        } else {
+            mapView.addOverlay(overlay, level: .aboveRoads)
+        }
+    }
+
+    // MARK: - Road overlay
+
+    private func updateRoadOverlay(on mapView: MKMapView, coordinator: Coordinator) {
+        if showsRoads {
+            guard coordinator.roadOverlay == nil else { return }
+            let overlay = RoadOverlay()
+            // Added last within the level, so it draws above every radar layer.
+            mapView.addOverlay(overlay, level: .aboveRoads)
+            coordinator.roadOverlay = overlay
+        } else if let overlay = coordinator.roadOverlay {
+            mapView.removeOverlay(overlay)
+            coordinator.roadOverlay = nil
+        }
+    }
+
+    // MARK: - Timeline (historical loop) overlays
+
+    /// One tile layer per loop frame stays on the map the whole time (hidden
+    /// while live), so MapKit has already loaded and drawn every frame
+    /// before playback starts. Changing frames only flips renderer alpha —
+    /// no tile reloads, no blank flashes, no network on the hot path.
     private func updateTimelineOverlay(on mapView: MKMapView, coordinator: Coordinator) {
-        guard timelineActive else {
-            coordinator.fadeTask?.cancel()
-            coordinator.fadeTask = nil
-            for overlay in coordinator.timelineOverlays {
-                mapView.removeOverlay(overlay)
-            }
-            coordinator.timelineOverlays.removeAll()
-            coordinator.timelineRenderers.removeAll()
-            coordinator.timelineFrontIndex = 0
-            coordinator.timelineFrameSource = nil
-            return
+        var wanted: [String: RadarFrameSource] = [:]
+        for source in timelineFrameSources { wanted[source.cacheToken] = source }
+
+        // Drop frames that slid out of the loop window (or a scope switch).
+        for (token, overlay) in coordinator.frameOverlays where wanted[token] == nil {
+            mapView.removeOverlay(overlay)
+            coordinator.frameOverlays[token] = nil
+            coordinator.frameRenderers[token] = nil
         }
 
-        if coordinator.timelineOverlays.isEmpty {
-            let front = RidgeTimelineTileOverlay()
-            front.source = timelineFrameSource
-            let back = RidgeTimelineTileOverlay()
-            back.source = timelineFrameSource
-            mapView.addOverlay(front, level: .aboveLabels)
-            mapView.addOverlay(back, level: .aboveLabels)
-            coordinator.timelineOverlays = [front, back]
-            coordinator.timelineFrontIndex = 0
-            coordinator.timelineFrameSource = timelineFrameSource
-            return
+        // Add layers for new frames, hidden until shown.
+        for (token, source) in wanted where coordinator.frameOverlays[token] == nil {
+            let overlay = RidgeTimelineTileOverlay(source: source)
+            coordinator.frameOverlays[token] = overlay
+            addRadarLayer(overlay, to: mapView, coordinator: coordinator)
         }
 
-        guard timelineFrameSource != coordinator.timelineFrameSource else { return }
-        coordinator.timelineFrameSource = timelineFrameSource
-
-        let backIndex = 1 - coordinator.timelineFrontIndex
-        let front = coordinator.timelineOverlays[coordinator.timelineFrontIndex]
-        let back = coordinator.timelineOverlays[backIndex]
-
-        guard let frontRenderer = coordinator.timelineRenderers[ObjectIdentifier(front)],
-              let backRenderer = coordinator.timelineRenderers[ObjectIdentifier(back)] else {
-            // Renderers not realized yet (first frames) — update in place.
-            front.source = timelineFrameSource
-            coordinator.timelineRenderers[ObjectIdentifier(front)]?.reloadData()
-            return
-        }
-
-        back.source = timelineFrameSource
-        backRenderer.reloadData()
-        coordinator.timelineFrontIndex = backIndex
+        let visibleToken = timelineActive ? timelineFrameSource.cacheToken : nil
+        let previousToken = coordinator.visibleFrameToken
+        guard visibleToken != previousToken else { return }
+        coordinator.visibleFrameToken = visibleToken
 
         coordinator.fadeTask?.cancel()
-        if timelineAnimatesTransitions {
-            coordinator.fadeTask = Task { @MainActor in
-                // Give cached tiles one beat to draw, then crossfade.
-                try? await Task.sleep(nanoseconds: 60_000_000)
-                for step in 1...4 {
-                    guard !Task.isCancelled else { break }
-                    let alpha = CGFloat(step) / 4.0
-                    backRenderer.alpha = alpha
-                    frontRenderer.alpha = 1.0 - alpha
-                    try? await Task.sleep(nanoseconds: 35_000_000)
-                }
-                backRenderer.alpha = 1.0
-                frontRenderer.alpha = 0.0
+        coordinator.fadeTask = nil
+
+        let incoming = visibleToken.flatMap { coordinator.frameRenderers[$0] }
+        let outgoing = previousToken.flatMap { coordinator.frameRenderers[$0] }
+
+        // Anything else that might still be showing (e.g. after a cancelled
+        // fade) is hidden immediately.
+        for (token, renderer) in coordinator.frameRenderers
+        where token != visibleToken && token != previousToken {
+            renderer.alpha = 0
+        }
+
+        guard timelineAnimatesTransitions, let incoming, let outgoing else {
+            incoming?.alpha = 1
+            outgoing?.alpha = 0
+            return
+        }
+
+        // Short crossfade between two already-rendered frames.
+        coordinator.fadeTask = Task { @MainActor in
+            for step in 1...3 {
+                guard !Task.isCancelled else { return }
+                let alpha = CGFloat(step) / 3.0
+                incoming.alpha = alpha
+                outgoing.alpha = 1.0 - alpha
+                try? await Task.sleep(nanoseconds: 30_000_000)
             }
-        } else {
-            backRenderer.alpha = 1.0
-            frontRenderer.alpha = 0.0
         }
     }
 
@@ -366,10 +387,10 @@ struct RadarMapView: UIViewRepresentable {
         var alertPolygonKey = ""
         fileprivate var stormMarkerAnnotations: [StormMarkerAnnotation] = []
         var stormMarkerIDs: [String] = []
-        fileprivate var timelineOverlays: [RidgeTimelineTileOverlay] = []
-        var timelineRenderers: [ObjectIdentifier: MKTileOverlayRenderer] = [:]
-        var timelineFrontIndex = 0
-        var timelineFrameSource: RadarFrameSource?
+        var frameOverlays: [String: RidgeTimelineTileOverlay] = [:]
+        var frameRenderers: [String: MKTileOverlayRenderer] = [:]
+        var visibleFrameToken: String?
+        var roadOverlay: RoadOverlay?
         var fadeTask: Task<Void, Never>?
         var onMapTap: ((CLLocationCoordinate2D) -> Void)?
         var onSelectStormMarker: ((StormMarker) -> Void)?
@@ -420,12 +441,14 @@ struct RadarMapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let tileOverlay = overlay as? RidgeTimelineTileOverlay {
                 let renderer = MKTileOverlayRenderer(tileOverlay: tileOverlay)
-                // Front overlay starts visible, back starts hidden.
-                let isFront = timelineOverlays.indices.contains(timelineFrontIndex)
-                    && timelineOverlays[timelineFrontIndex] === tileOverlay
-                renderer.alpha = isFront ? 1.0 : 0.0
-                timelineRenderers[ObjectIdentifier(tileOverlay)] = renderer
+                let token = tileOverlay.source.cacheToken
+                renderer.alpha = token == visibleFrameToken ? 1.0 : 0.0
+                frameRenderers[token] = renderer
                 return renderer
+            }
+
+            if let roads = overlay as? RoadOverlay {
+                return RoadOverlayRenderer(overlay: roads)
             }
 
             if let tileOverlay = overlay as? MKTileOverlay {
@@ -768,17 +791,11 @@ fileprivate nonisolated final class NWSRadarTileOverlay: MKTileOverlay {
 /// after the first fetch — without it every loop pass re-hits the network.
 /// `nonisolated` is required: MapKit calls `loadTile` on background queues.
 nonisolated final class RidgeTimelineTileOverlay: MKTileOverlay {
-    private let lock = NSLock()
-    private var _source: RadarFrameSource = .national(minutesAgo: 0)
+    /// The imagery this layer always draws — one loop frame.
+    let source: RadarFrameSource
 
-    /// The imagery this overlay should draw — national mosaic offset or a
-    /// single-site RIDGE scan. Read/written from MapKit's background queues.
-    var source: RadarFrameSource {
-        get { lock.lock(); defer { lock.unlock() }; return _source }
-        set { lock.lock(); _source = newValue; lock.unlock() }
-    }
-
-    init() {
+    init(source: RadarFrameSource) {
+        self.source = source
         super.init(urlTemplate: nil)
         canReplaceMapContent = false
         tileSize = CGSize(width: 256, height: 256)

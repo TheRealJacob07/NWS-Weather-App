@@ -27,6 +27,11 @@ final class WeatherIntelligenceService: ObservableObject {
 
     private var session: LanguageModelSession?
     private var contextBrief = ""
+    /// Plain-English precipitation outlook, prepended to every chat question.
+    /// The on-device model follows facts in the prompt far more reliably than
+    /// rules in its instructions, so this keeps it from claiming "no rain"
+    /// when a later day in the week is wet.
+    private var precipOutlook = ""
     private var summarizedBrief: String?
 
     var availability: Availability {
@@ -109,6 +114,22 @@ final class WeatherIntelligenceService: ObservableObject {
             lines.append("No significant rain in the 7-day forecast.")
         }
 
+        var outlook: [String] = []
+        let weekday = Date().formatted(.dateTime.weekday(.wide))
+        outlook.append("Today is \(weekday).")
+        if let first = wetHours.first {
+            outlook.append("Rain is possible soon, starting around \(first.timeLabel).")
+        } else if !hourly.isEmpty {
+            outlook.append("It will stay dry for the next 12 hours.")
+        }
+        if !wetDays.isEmpty {
+            let list = wetDays.map { "\($0.dayName) (\($0.precipChance)% chance, \($0.shortForecast.lowercased()))" }
+            outlook.append("Rain IS in the forecast on: \(list.joined(separator: "; ")).")
+        } else if !daily.isEmpty {
+            outlook.append("No meaningful rain is forecast in the next 7 days.")
+        }
+        precipOutlook = outlook.joined(separator: " ")
+
         let newBrief = lines.joined(separator: "\n")
         guard newBrief != contextBrief else { return }
         contextBrief = newBrief
@@ -129,14 +150,21 @@ final class WeatherIntelligenceService: ObservableObject {
         do {
             let session = makeSessionIfNeeded()
             let prompt = """
-            Write a friendly 2-3 sentence weather briefing for right now. Lead \
-            with what matters most (any alerts first, then rain/snow timing, \
-            then temperature trend). Use the "Rain timing" and "Rain expected \
-            later this week" lines: if it's dry now but rain is coming later, \
-            say so and name the day. Never say rain isn't expected if any day \
-            in the 7-day forecast shows rain or storms. If the data lists no \
-            alerts, do not mention alerts at all — never say "no alerts". No \
-            greetings, no emoji, no headers.
+            Write a friendly 2-3 sentence weather briefing for today. Focus \
+            on what someone needs to know right now: current conditions, \
+            today's high or tonight's low, and anything notable like wind or \
+            a big temperature change. Put any active alerts first. Mention \
+            rain or snow only if it's expected today or tonight, or if a wet \
+            day later in the week is worth a short heads-up at the end — \
+            don't make the briefing about precipitation. If the data lists no \
+            alerts, do not mention alerts at all — never say "no alerts". \
+            Write natural, flowing sentences in your own words: never copy \
+            the data labels (like "Rain timing:" or "Temperature:") and never \
+            use a "Label: value" format. Only describe a temperature change \
+            if the numbers actually change. No greetings, no emoji, no headers.
+
+            Example style: "Mostly sunny and mild this afternoon with a high \
+            of 63°, cooling to the upper 40s tonight under clearing skies."
             """
             let stream = session.streamResponse(to: prompt)
             for try await partial in stream {
@@ -172,7 +200,7 @@ final class WeatherIntelligenceService: ObservableObject {
 
         do {
             let session = makeSessionIfNeeded()
-            let stream = session.streamResponse(to: trimmed)
+            let stream = session.streamResponse(to: groundedPrompt(for: trimmed))
             for try await partial in stream {
                 updateLastAssistantMessage(with: partial.content)
             }
@@ -181,7 +209,7 @@ final class WeatherIntelligenceService: ObservableObject {
                 // Transcript outgrew the context window — start fresh and retry once.
                 session = nil
                 let fresh = makeSessionIfNeeded()
-                if let retry = try? await fresh.respond(to: trimmed) {
+                if let retry = try? await fresh.respond(to: groundedPrompt(for: trimmed)) {
                     updateLastAssistantMessage(with: retry.content)
                 } else {
                     updateLastAssistantMessage(with: "I lost my train of thought — try asking that again.")
@@ -222,6 +250,21 @@ final class WeatherIntelligenceService: ObservableObject {
         let newSession = LanguageModelSession(instructions: instructions)
         session = newSession
         return newSession
+    }
+
+    /// Wraps a chat question with the precipitation facts so answers about
+    /// rain, watering, or outdoor plans account for wet days later in the week.
+    private func groundedPrompt(for question: String) -> String {
+        guard !precipOutlook.isEmpty else { return question }
+        return """
+        Precipitation facts (always true, use them): \(precipOutlook)
+
+        Question: \(question)
+
+        Answer the question directly and briefly. If it involves rain, \
+        watering, or outdoor plans, account for the rain days listed above \
+        and name them.
+        """
     }
 
     private func updateLastAssistantMessage(with text: String) {

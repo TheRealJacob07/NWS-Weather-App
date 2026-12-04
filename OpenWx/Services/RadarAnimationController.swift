@@ -33,6 +33,9 @@ enum RadarLoopDuration: String, CaseIterable, Identifiable {
 /// single IEM RIDGE volume scan ("0" timestamp = the live scan).
 nonisolated enum RadarFrameSource: Equatable, Sendable {
     case national(minutesAgo: Int)
+    /// A national composite pinned to an absolute UTC time (yyyyMMddHHmm).
+    /// Its imagery never changes, so it caches on disk for days.
+    case nationalScan(timestamp: String)
     case localSite(siteID: String, product: String, timestamp: String)
 
     /// Stable cache key. National frames and the live local scan are bucketed
@@ -42,6 +45,8 @@ nonisolated enum RadarFrameSource: Equatable, Sendable {
         switch self {
         case .national(let minutesAgo):
             return "nat/\(RadarTileCache.epoch)/\(minutesAgo)"
+        case .nationalScan(let timestamp):
+            return "natscan/\(timestamp)"
         case .localSite(let siteID, let product, let timestamp):
             return timestamp == "0"
                 ? "loc/\(siteID)/\(product)/0/\(RadarTileCache.epoch)"
@@ -63,6 +68,11 @@ nonisolated enum RadarTileURL {
                 ? "nexrad-n0q-900913"
                 : String(format: "nexrad-n0q-900913-m%02dm", minutesAgo)
             return URL(string: "https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/\(service)/\(z)/\(x)/\(y).png")
+        case .nationalScan(let timestamp):
+            // Absolute-time composite on the 14-day-cache endpoint: the URL
+            // never changes meaning, so URLCache keeps it on disk across
+            // launches and a new 5-minute window only fetches one new frame.
+            return URL(string: "https://mesonet.agron.iastate.edu/c/tile.py/1.0.0/ridge::USCOMP-N0Q-\(timestamp)/\(z)/\(x)/\(y).png")
         case .localSite(let siteID, let product, let timestamp):
             // Live scan uses the short-cache endpoint; stable archived scans
             // use the 14-day-cache endpoint so the device caches them harder.
@@ -145,10 +155,15 @@ final class RadarTimelineController: ObservableObject {
     /// `currentSource` and the map swaps the single-site frame in.
     @Published private(set) var localScansVersion = 0
 
+    /// Valid time of the newest national composite. Once known, national
+    /// loop frames are addressed by absolute timestamp instead of the
+    /// sliding "minutes ago" services.
+    @Published private(set) var nationalValidTime: Date?
+
     private var animationTimer: Timer?
     private let frameInterval: TimeInterval = 0.55
-    private var warmTask: Task<Void, Never>?
-    private var lastWarmKey = ""
+    private var validTimeTask: Task<Void, Never>?
+    private var validTimeCheckedAt: Date = .distantPast
 
     // MARK: - Scope / local-site state
     //
@@ -186,7 +201,17 @@ final class RadarTimelineController: ObservableObject {
             let timestamp = offset == 0 ? "0" : (localTimestamps[offset] ?? "0")
             return .localSite(siteID: siteID, product: localProduct, timestamp: timestamp)
         }
+        if let nationalValidTime {
+            let frameTime = nationalValidTime.addingTimeInterval(-Double(offset) * 60)
+            return .nationalScan(timestamp: Self.scanTimestampFormatter.string(from: frameTime))
+        }
         return .national(minutesAgo: offset)
+    }
+
+    /// Every loop frame's imagery, oldest → newest. The map keeps one layer
+    /// per frame so playback only flips visibility between ready layers.
+    var allSources: [RadarFrameSource] {
+        frames.map { source(forOffset: $0) }
     }
 
     /// Source for the frame currently under the scrubber.
@@ -213,7 +238,7 @@ final class RadarTimelineController: ObservableObject {
 
     func play(visibleMapRect: MKMapRect, zoom: Int) {
         guard !isPlaying else { return }
-        warmCache(visibleMapRect: visibleMapRect, zoom: zoom)
+        refreshNationalValidTimeIfNeeded()
         if position == frames.count - 1 { position = 0 }
         isPlaying = true
         scheduleTimer()
@@ -244,9 +269,31 @@ final class RadarTimelineController: ObservableObject {
         position = live
     }
 
-    /// Warm the cache for scrubbing even before the first play.
+    /// Called on every map move and scrub. Frame tiles themselves are
+    /// loaded by the map's per-frame layers; this just keeps the frame
+    /// timestamps current.
     func prepare(visibleMapRect: MKMapRect, zoom: Int) {
-        warmCache(visibleMapRect: visibleMapRect, zoom: zoom)
+        refreshNationalValidTimeIfNeeded()
+    }
+
+    /// Looks up the newest national composite time (IEM publishes it every
+    /// 5 minutes). Throttled so map pans don't spam the endpoint.
+    private func refreshNationalValidTimeIfNeeded() {
+        guard validTimeTask == nil,
+              Date().timeIntervalSince(validTimeCheckedAt) > 90 else { return }
+        validTimeCheckedAt = Date()
+        validTimeTask = Task { @MainActor [weak self] in
+            defer { self?.validTimeTask = nil }
+            guard let url = URL(string: "https://mesonet.agron.iastate.edu/data/gis/images/4326/USCOMP/n0q_0.json"),
+                  let (data, response) = try? await NetworkSessions.api.data(
+                      for: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+                  ),
+                  let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode,
+                  let payload = try? JSONDecoder().decode(CompositeMetadata.self, from: data),
+                  let valid = ISO8601DateFormatter().date(from: payload.meta.valid) else { return }
+            guard let self, self.nationalValidTime != valid else { return }
+            self.nationalValidTime = valid
+        }
     }
 
     private func advance() {
@@ -333,7 +380,6 @@ final class RadarTimelineController: ObservableObject {
             await MainActor.run { [weak self] in
                 guard let self, !Task.isCancelled else { return }
                 self.localTimestamps = mapping
-                self.lastWarmKey = ""          // force a re-warm for the new frames
                 self.localScansVersion &+= 1   // nudge SwiftUI to re-read currentSource
             }
         }
@@ -347,63 +393,9 @@ final class RadarTimelineController: ObservableObject {
         }
     }
 
-    // MARK: - Cache warming
-
-    /// Fire-and-forget: pulls every loop frame's visible tiles into
-    /// RadarTileCache so playback is smooth from the first pass.
-    private func warmCache(visibleMapRect: MKMapRect, zoom: Int) {
-        let tiles = Self.visibleTiles(in: visibleMapRect, zoom: zoom)
-        guard !tiles.isEmpty, tiles.count <= 64 else { return }
-
-        // Resolve every frame to its imagery source (national offset or local
-        // single-site scan) up front, on the main actor.
-        let sources = frames.map { source(forOffset: $0) }
-
-        // The scrubber calls this on every drag tick — don't cancel and
-        // restart an identical in-flight warm pass. The scope token makes a
-        // national↔local switch (or a new scan set) re-warm.
-        let scopeKey = sources.first?.cacheToken ?? "none"
-        let key = "\(RadarTileCache.epoch)|\(zoom)|\(tiles.first!.x),\(tiles.first!.y)-\(tiles.count)|\(loopDuration.rawValue)|\(scopeKey)"
-        guard key != lastWarmKey else { return }
-        lastWarmKey = key
-
-        warmTask?.cancel()
-
-        warmTask = Task.detached(priority: .userInitiated) {
-            await withTaskGroup(of: Void.self) { group in
-                for source in sources {
-                    for tile in tiles {
-                        group.addTask {
-                            guard !Task.isCancelled else { return }
-                            let cache = RadarTileCache.shared
-                            guard cache.data(source: source, z: zoom, x: tile.x, y: tile.y) == nil,
-                                  let url = RadarTileURL.make(source: source, z: zoom, x: tile.x, y: tile.y) else { return }
-                            if let (data, response) = try? await NetworkSessions.tiles.data(for: URLRequest(url: url)),
-                               let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode {
-                                cache.store(data, source: source, z: zoom, x: tile.x, y: tile.y)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    nonisolated static func visibleTiles(in mapRect: MKMapRect, zoom: Int) -> [(x: Int, y: Int)] {
-        let worldWidth = MKMapSize.world.width
-        let scale = pow(2.0, Double(zoom)) / worldWidth
-        let tileCount = Int(pow(2.0, Double(zoom)))
-        let minX = max(0, Int(floor(mapRect.minX * scale)))
-        let maxX = min(tileCount - 1, Int(floor((mapRect.maxX - 1) * scale)))
-        let minY = max(0, Int(floor(mapRect.minY * scale)))
-        let maxY = min(tileCount - 1, Int(floor((mapRect.maxY - 1) * scale)))
-        guard minX <= maxX, minY <= maxY else { return [] }
-        return (minX...maxX).flatMap { x in (minY...maxY).map { y in (x, y) } }
-    }
-
     deinit {
         animationTimer?.invalidate()
-        warmTask?.cancel()
+        validTimeTask?.cancel()
         scanLoadTask?.cancel()
     }
 }
@@ -412,4 +404,10 @@ final class RadarTimelineController: ObservableObject {
 private struct RadarScanList: Decodable {
     struct Scan: Decodable { let ts: String }
     let scans: [Scan]
+}
+
+/// IEM composite metadata: `{"meta": {"valid": "2026-12-04T22:45:00Z", ...}}`.
+private struct CompositeMetadata: Decodable {
+    struct Meta: Decodable { let valid: String }
+    let meta: Meta
 }

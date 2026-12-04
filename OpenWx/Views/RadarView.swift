@@ -35,6 +35,7 @@ struct RadarView: View {
     @State private var hasChosenScope = false
     @State private var selectedRadarSiteID: String?
     @AppStorage("radar_noise_filter") private var noiseFilter: RadarNoiseFilter = .light
+    @AppStorage("radar_layer_roads") private var showsRoads = true
     @AppStorage("radar_layer_lightning") private var showsLightning = false
     @AppStorage("radar_layer_alerts") private var showsAlertPolygons = true
     @AppStorage("radar_layer_tracks") private var showsStormTracks = true
@@ -54,11 +55,13 @@ struct RadarView: View {
                 alertPolygons: showsAlertPolygons ? stormTrackService.alertPolygons : [],
                 stormMarkers: showsStormTracks ? stormTrackService.stormMarkers : [],
                 showsLightning: showsLightning,
+                showsRoads: showsRoads,
                 onSelectRadarSite: handleRadarSiteSelection,
                 configuration: selectedConfiguration,
                 spanDelta: selectedSpanDelta,
                 timelineActive: !timeline.isLive,
                 timelineFrameSource: timeline.currentSource,
+                timelineFrameSources: timeline.allSources,
                 timelineAnimatesTransitions: timeline.isPlaying,
                 onMapRegionChanged: { rect, zoom in
                     latestMapRect = rect
@@ -641,6 +644,7 @@ struct RadarView: View {
 
     private func layerBinding(for layer: RadarOverlayLayer) -> Binding<Bool> {
         switch layer {
+        case .roads: return $showsRoads
         case .lightning: return $showsLightning
         case .alerts: return $showsAlertPolygons
         case .stormTracks: return $showsStormTracks
@@ -649,6 +653,7 @@ struct RadarView: View {
 
     private func layerTint(for layer: RadarOverlayLayer) -> Color {
         switch layer {
+        case .roads: return .white
         case .lightning: return .yellow
         case .alerts: return .orange
         case .stormTracks: return .pink

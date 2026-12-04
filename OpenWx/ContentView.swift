@@ -256,78 +256,79 @@ struct ContentView: View {
     // MARK: - Bottom bar
 
     private var bottomBar: some View {
-        GlassEffectContainer(spacing: 14) {
-            HStack(spacing: 14) {
-                Button {
-                    isShowingRadar = true
-                } label: {
-                    Image(systemName: "map")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(.white)
-                        .frame(width: 50, height: 50)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
-
-                Button {
-                    isShowingLocations = true
-                } label: {
-                    HStack(spacing: 7) {
-                        Image(systemName: activeSavedLocationID == nil ? "location.fill" : "mappin.and.ellipse")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.7))
-
-                        Text(activeLocationName)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-
-                        Image(systemName: "chevron.up")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white.opacity(0.5))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .capsule)
-
-                Menu {
-                    Button {
-                        isShowingChat = true
-                    } label: {
-                        Label("Ask Weather AI", systemImage: "sparkles")
-                    }
-
-                    Button {
-                        Task { await refresh() }
-                    } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
-
-                    Button {
-                        activeSavedLocationID = nil
-                        location.getLocation()
-                    } label: {
-                        Label("Use Current Location", systemImage: "location")
-                    }
-
-                    Button {
-                        isShowingTools = true
-                    } label: {
-                        Label("NWS Resources", systemImage: "square.grid.2x2")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(.white)
-                        .frame(width: 50, height: 50)
-                        .contentShape(Circle())
-                }
-                .glassEffect(.regular.interactive(), in: .circle)
+        // No GlassEffectContainer here: inside one, the "…" menu morphs
+        // out of the shared glass group and its bottom row (Ask Weather AI),
+        // which overlaps this bar, stopped receiving taps.
+        HStack(spacing: 14) {
+            Button {
+                isShowingRadar = true
+            } label: {
+                Image(systemName: "map")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 50, height: 50)
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+
+            Button {
+                isShowingLocations = true
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: activeSavedLocationID == nil ? "location.fill" : "mappin.and.ellipse")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+
+                    Text(activeLocationName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+
+                    Image(systemName: "chevron.up")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .capsule)
+
+            Menu {
+                Button {
+                    isShowingChat = true
+                } label: {
+                    Label("Ask Weather AI", systemImage: "sparkles")
+                }
+
+                Button {
+                    Task { await refresh() }
+                } label: {
+                    Label("Refresh", systemImage: "arrow.clockwise")
+                }
+
+                Button {
+                    activeSavedLocationID = nil
+                    location.getLocation()
+                } label: {
+                    Label("Use Current Location", systemImage: "location")
+                }
+
+                Button {
+                    isShowingTools = true
+                } label: {
+                    Label("NWS Resources", systemImage: "square.grid.2x2")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 50, height: 50)
+                    .contentShape(Circle())
+            }
+            .glassEffect(.regular.interactive(), in: .circle)
         }
     }
 

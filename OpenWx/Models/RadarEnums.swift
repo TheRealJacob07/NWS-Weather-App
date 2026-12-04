@@ -145,6 +145,7 @@ enum RadarProduct: String, CaseIterable, Identifiable {
 
 /// Optional overlay layers drawn on top of the active radar product.
 enum RadarOverlayLayer: String, CaseIterable, Identifiable {
+    case roads
     case lightning
     case alerts
     case stormTracks
@@ -153,6 +154,7 @@ enum RadarOverlayLayer: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .roads: return "Roads"
         case .lightning: return "Lightning"
         case .alerts: return "Alerts"
         case .stormTracks: return "Tracks"
@@ -161,6 +163,7 @@ enum RadarOverlayLayer: String, CaseIterable, Identifiable {
 
     var symbolName: String {
         switch self {
+        case .roads: return "road.lanes"
         case .lightning: return "bolt.fill"
         case .alerts: return "exclamationmark.triangle.fill"
         case .stormTracks: return "arrow.up.right"
