@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWx — Forecasts straight from the National Weather Service</title>
+<meta name="description" content="OpenWx brings official National Weather Service forecasts, live NOAA radar, severe weather alerts and an on-device Weather AI to iPhone. No accounts. No tracking.">
+<meta name="theme-color" content="#0a0c1c">
+<meta property="og:title" content="OpenWx — Weather, straight from the source">
+<meta property="og:description" content="Official NWS forecasts, live NOAA radar and on-device Weather AI for iPhone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://weather.jacobseastrunk.com/">
+<meta property="og:image" content="https://weather.jacobseastrunk.com/assets/screens/home.jpg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+
+<!-- Lens refraction map for the glass nav (used by Chromium browsers) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="1" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="nav-shell">
+  <nav class="nav glass" aria-label="Primary">
+    <a class="brand" href="#top"><span class="icon" aria-hidden="true"><span class="glyph"></span></span>OpenWx</a>
+    <div class="nav-links">
+      <span class="lens" aria-hidden="true"></span>
+      <a href="#forecast" data-section="forecast">Forecast</a>
+      <a href="#radar" data-section="radar">Radar</a>
+      <a href="#features" data-section="features">Features</a>
+      <a href="#privacy" data-section="privacy">Privacy</a>
+      <a class="get keep" href="https://apps.apple.com/us/app/nws-weather/id6779685922">Get the App</a>
+    </div>
+  </nav>
+</div>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="wrap">
+      <div class="icon reveal" role="img" aria-label="OpenWx app icon"><span class="glyph"></span></div>
+      <h1 class="wordmark reveal d1">OpenWx</h1>
+      <p class="tagline reveal d2">Forecasts straight from the <em>National Weather Service</em>.</p>
+      <p class="sub reveal d2">Official NWS forecasts, live NOAA radar and an on‑device AI that explains it all. No accounts. No tracking.</p>
+      <div class="badges reveal d3">
+        <a class="badge" href="https://apps.apple.com/us/app/nws-weather/id6779685922" aria-label="Download OpenWx on the App Store">
+          <img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store">
+        </a>
+      </div>
+    </div>
+    <div class="hero-phone reveal d2">
+      <div class="device"><img src="assets/screens/home.jpg" alt="OpenWx home screen showing current conditions in Oklahoma City, the AI briefing card and the hourly forecast" width="1206" height="2622"></div>
+    </div>
+  </header>
+
+  <!-- ============ SHOWCASE ============ -->
+  <section id="forecast">
+    <div class="wrap">
+      <div class="showcase">
+        <div class="copy">
+          <p class="kicker reveal">The Forecast</p>
+          <h2 class="h2 reveal d1">The real forecast.<br>Not a remix.</h2>
+          <p class="lede reveal d2">OpenWx pulls straight from the National Weather Service, the same forecasts your local meteorologists issue. It’s all on one clean, scrolling screen.</p>
+          <ul class="points reveal d3">
+            <li>Hour‑by‑hour and 7‑day outlooks</li>
+            <li>Feels‑like, wind, humidity, dew point, pressure and visibility from the nearest station</li>
+            <li>The full written NWS forecast discussion</li>
+          </ul>
+        </div>
+        <div class="shot reveal d1" style="--glow: rgba(60,90,220,0.55)">
+          <div class="device"><img src="assets/screens/details.jpg" alt="Detailed conditions and daily forecast" loading="lazy" width="1206" height="2622"></div>
+        </div>
+      </div>
+
+      <div class="showcase flip" id="radar">
+        <div class="copy">
+          <p class="kicker reveal" style="color:#5fe39a">Live NOAA Radar</p>
+          <h2 class="h2 reveal d1">Radar that means business.</h2>
+          <p class="lede reveal d2">Full‑screen imagery straight from NOAA. Flip between local radar sites and the national mosaic, scrub the last 50 minutes, and tap anywhere to see what’s overhead.</p>
+          <ul class="points reveal d3" style="--dot:#5fe39a">
+            <li>Composite, base reflectivity, echo tops, velocity and national rain</li>
+            <li>Lightning, active warning polygons and storm tracks</li>
+            <li>Noise filter to clean up clutter near the radar</li>
+          </ul>
+        </div>
+        <div class="shot reveal d1" style="--glow: rgba(40,170,110,0.45)">
+          <div class="device"><img src="assets/screens/radar.jpg" alt="OpenWx radar view" loading="lazy" width="1206" height="2622"></div>
+        </div>
+      </div>
+
+      <div class="showcase" id="ai">
+        <div class="copy">
+          <p class="kicker reveal" style="color:#c3a6ff">Weather AI</p>
+          <h2 class="h2 reveal d1">Just ask.</h2>
+          <p class="lede reveal d2">Get a plain‑language briefing every time you open the app, then ask follow‑ups like “Will it rain during my commute?” Answers come from the latest NWS forecast for where you are.</p>
+          <ul class="points reveal d3" style="--dot:#c3a6ff">
+            <li>Runs entirely on device with Apple Intelligence</li>
+            <li>Your questions never leave your iPhone</li>
+          </ul>
+        </div>
+        <div class="shot reveal d1" style="--glow: rgba(150,90,230,0.5)">
+          <div class="device"><img src="assets/screens/ai.jpg" alt="Weather AI answering “How does the weekend look?” on device" loading="lazy" width="1206" height="2622"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURE GRID ============ -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="center">
+        <h2 class="h2 reveal">Everything you need.<br>Nothing you don’t.</h2>
+        <p class="lede reveal d1">Built on the same data meteorologists use.</p>
+      </div>
+      <div class="grid">
+        <div class="reveal"><div class="ico"><svg viewBox="0 0 24 24"><path fill="#ff9f0a" d="M12 2.5 1.5 21h21zm-1 7h2v6h-2zm0 7.5h2v2h-2z"/></svg></div><h3>Severe Weather Alerts</h3><p>Tornado, flood and thunderstorm warnings straight from the NWS. Tap a banner for the full statement.</p></div>
+        <div class="reveal d1"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#5fe39a" stroke-width="2"/><path d="M12 12 18 6" stroke="#5fe39a" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#5fe39a"/></svg></div><h3>Live Radar</h3><p>Local and national NOAA radar with lightning, warning polygons and storm tracks.</p></div>
+        <div class="reveal d2"><div class="ico"><svg viewBox="0 0 24 24"><path fill="#c3a6ff" d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h3>Weather AI</h3><p>On‑device briefings and chat, grounded in official forecasts. Private by design.</p></div>
+        <div class="reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></div><h3>UV &amp; Sun</h3><p>UV index, sunrise and sunset, daylight length and a burn‑time estimate.</p></div>
+        <div class="reveal d1"><div class="ico"><svg viewBox="0 0 24 24"><path fill="none" stroke="#64d2ff" stroke-width="2" stroke-linecap="round" d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg></div><h3>Air Quality &amp; Pollen</h3><p>Current AQI plus tree, grass and weed pollen levels for your area.</p></div>
+        <div class="reveal d2"><div class="ico"><svg viewBox="0 0 24 24"><path fill="none" stroke="#7cc4ff" stroke-width="2" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></div><h3>NWS Resources</h3><p>Surface analysis, severe outlooks, rainfall forecasts and GOES satellite, all rendered in the app.</p></div>
+        <div class="reveal"><div class="ico"><svg viewBox="0 0 24 24"><path fill="#ff6482" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div><h3>Saved Locations</h3><p>Add any U.S. city and switch with a tap. Saved places stay on your device.</p></div>
+        <div class="reveal d1"><div class="ico"><svg viewBox="0 0 24 24"><path fill="none" stroke="#e5e5ea" stroke-width="2" d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path fill="none" stroke="#e5e5ea" stroke-width="2" d="M4 10h16"/></svg></div><h3>Liquid Glass Design</h3><p>A native iOS 26 interface that shifts with the sky, from bright afternoons to stormy nights.</p></div>
+        <div class="reveal d2"><div class="ico"><svg viewBox="0 0 24 24"><path fill="#30d158" d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></div><h3>No Tracking</h3><p>No accounts, no analytics, no data collected. Ever.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY ============ -->
+  <section id="privacy" class="center">
+    <div class="wrap">
+      <p class="privacy-line reveal">OpenWx collects no data. <span>Not your location, not your searches, not anything. The forecast is public, and your privacy should be too.</span></p>
+      <div class="sources reveal d1">
+        <span>National Weather Service</span><span>NOAA NEXRAD &amp; MRMS</span><span>NOAA GOES</span><span>NOAA WPC · SPC · NESDIS</span><span>Open‑Meteo</span>
+      </div>
+      <p class="reveal d2" style="margin-top:36px"><a href="privacy.html">Read the privacy policy ›</a></p>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="final">
+    <div class="wrap">
+      <div class="icon reveal" role="img" aria-label="OpenWx app icon"><span class="glyph"></span></div>
+      <h2 class="h2 reveal d1">Get OpenWx.</h2>
+      <div class="badges reveal d2">
+        <a class="badge" href="https://apps.apple.com/us/app/nws-weather/id6779685922" aria-label="Download OpenWx on the App Store">
+          <img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store">
+        </a>
+      </div>
+      <p class="fine">Requires iOS 26 or later. Forecast coverage: United States and territories.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links"><a href="Support%20Guide.html">Support</a><span>|</span><a href="privacy.html">Privacy Policy</a><span>|</span><a href="https://apps.apple.com/us/app/nws-weather/id6779685922">App Store</a></div>
+    <p>Weather data courtesy of NOAA / National Weather Service and Open‑Meteo. OpenWx is an independent app and is not affiliated with or endorsed by NOAA or the National Weather Service.</p>
+    <p>Apple, iPhone, Apple Intelligence and App Store are trademarks of Apple Inc. Weather AI requires an Apple Intelligence–capable device.</p>
+    <p>© 2026 Jacob Seastrunk</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // Real lens refraction only where backdrop-filter accepts SVG filters (Chromium).
+  if (window.chrome && !/Safari\/(?!537\.36)/.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent)) root.classList.add('refract');
+
+  // Scroll-driven shimmer for the icon + glass rim (like tilting an iPhone).
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      var max = Math.max(1, root.scrollHeight - innerHeight);
+      root.style.setProperty('--scroll', (scrollY / max).toFixed(4));
+      ticking = false;
+    });
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+
+  // Reveal on scroll.
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  } else { els.forEach(function (e) { e.classList.add('in'); }); }
+
+  // Liquid lens slides to the section in view.
+  var lens = document.querySelector('.lens');
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-section]'));
+  function moveLens(a) {
+    if (!a || a.offsetParent === null) { lens.style.opacity = 0; return; }
+    lens.style.opacity = 1; lens.style.width = a.offsetWidth + 'px'; lens.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+  }
+  var current = null;
+  if ('IntersectionObserver' in window) {
+    var so = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { current = links.filter(function (l) { return l.dataset.section === e.target.id; })[0] || null; moveLens(current); }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach(function (l) { var s = document.getElementById(l.dataset.section); if (s) so.observe(s); });
+    so.observe(document.querySelector('.hero'));
+  }
+  addEventListener('resize', function () { moveLens(current); });
+})();
+</script>
+</body>
+</html>
