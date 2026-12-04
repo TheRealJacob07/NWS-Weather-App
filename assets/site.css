@@ -219,11 +219,17 @@ footer p { margin: 6px auto; max-width: 640px; }
 .doc h2 { font-size: 22px; margin: 36px 0 8px; }
 .doc p, .doc li { color: #d0d0d6; }
 
-/* ================= TestFlight beta badge (matches the App Store badge) ================= */
+/* ================= TestFlight beta badge =================
+   Built on the App Store badge's own geometry (119.66 x 40, scaled to 54px tall):
+   same black fill, #a6a6a6 hairline, corner radius and type scale, so the two read as a pair. */
 .tf-badge {
-  display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 18px 0 12px;
-  border-radius: 12px; background: #000; border: 1.5px solid #a6a6a6; color: #fff; text-decoration: none;
+  box-sizing: border-box; display: inline-flex; align-items: center; gap: 9px;
+  width: 161px; height: 54px; padding: 0 0 0 11px;
+  border-radius: 9px; background: #000; box-shadow: inset 0 0 0 1.35px #a6a6a6;
+  color: #fff; text-decoration: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
 }
-.badge.tf-badge img { height: 34px; width: 34px; border-radius: 8px; }
-.tf-badge span { display: flex; flex-direction: column; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
-.tf-badge small { font-size: 11px; font-weight: 500; letter-spacing: 0; margin-bottom: 3px; }
+.badge.tf-badge img { width: 31px; height: 31px; flex: none; border-radius: 7px; }
+.tf-badge span { display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+.tf-badge small { font-size: 10.5px; font-weight: 500; line-height: 1; letter-spacing: 0.01em; margin: 0 0 2px 1px; }
+.tf-badge b { font-size: 22.5px; font-weight: 500; line-height: 1.05; letter-spacing: -0.035em; }
