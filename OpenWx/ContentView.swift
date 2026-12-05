@@ -439,12 +439,13 @@ struct ContentView: View {
         _ = await (airTask, sunTask)
         WidgetSnapshot.save(
             forecast: weatherService.forecast,
-            observedTemperature: weatherService.currentObservation?.temperatureValue,
+            coordinate: coordinate,
             observation: weatherService.currentObservation,
             hourly: weatherService.hourlyPeriods,
+            daily: weatherService.dailyForecasts,
             alerts: weatherService.alerts,
             aqi: airQuality.snapshot?.aqi,
-            uv: sun.snapshot?.uvIndex
+            sun: sun.snapshot
         )
     }
 
