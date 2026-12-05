@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C0FFEE000000000000000008 /* OpenWxWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000002 /* OpenWxWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C0FFEE000000000000000015 /* OpenWxWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000F /* OpenWxWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C0FFEE000000000000000023 /* OpenWxWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000001D /* OpenWxWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		F4C9FAE22F69139C00F1A8E8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,6 +27,27 @@
 			remoteGlobalIDString = F4C9FAD32F69139B00F1A8E8;
 			remoteInfo = "NWS Weather App";
 		};
+		C0FFEE000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F4C9FACC2F69139B00F1A8E8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0FFEE000000000000000001;
+			remoteInfo = OpenWxWidgets;
+		};
+		C0FFEE000000000000000016 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F4C9FACC2F69139B00F1A8E8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0FFEE00000000000000000E;
+			remoteInfo = OpenWxWatch;
+		};
+		C0FFEE000000000000000024 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F4C9FACC2F69139B00F1A8E8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0FFEE00000000000000001C;
+			remoteInfo = OpenWxWatchWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -30,6 +57,29 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				C0FFEE000000000000000008 /* OpenWxWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE00000000000000001B /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				C0FFEE000000000000000015 /* OpenWxWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000014 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C0FFEE000000000000000023 /* OpenWxWatchWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -42,12 +92,63 @@
 		F4C9FAEB2F69139C00F1A8E8 /* OpenWxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenWxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F4CA3F862FD9D3040003EC54 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		F4CA3F882FD9D3040003EC54 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		C0FFEE000000000000000002 /* OpenWxWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpenWxWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0FFEE00000000000000000F /* OpenWxWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenWxWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0FFEE00000000000000001D /* OpenWxWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpenWxWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C0FFEE000000000000000007 /* Exceptions for "OpenWxWidgets" folder in "OpenWxWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C0FFEE000000000000000001 /* OpenWxWidgets */;
+		};
+		C0FFEE000000000000000022 /* Exceptions for "OpenWxWatchWidgets" folder in "OpenWxWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C0FFEE00000000000000001C /* OpenWxWatchWidgets */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F4C9FAD62F69139B00F1A8E8 /* OpenWx */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = OpenWx;
+			sourceTree = "<group>";
+		};
+		C0FFEE000000000000000029 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		C0FFEE00000000000000002A /* SharedWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SharedWidgets;
+			sourceTree = "<group>";
+		};
+		C0FFEE000000000000000006 /* OpenWxWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C0FFEE000000000000000007 /* Exceptions for "OpenWxWidgets" folder in "OpenWxWidgets" target */,
+			);
+			path = OpenWxWidgets;
+			sourceTree = "<group>";
+		};
+		C0FFEE000000000000000013 /* OpenWxWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OpenWxWatch;
+			sourceTree = "<group>";
+		};
+		C0FFEE000000000000000021 /* OpenWxWatchWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C0FFEE000000000000000022 /* Exceptions for "OpenWxWatchWidgets" folder in "OpenWxWatchWidgets" target */,
+			);
+			path = OpenWxWatchWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -74,6 +175,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0FFEE000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE00000000000000001F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -81,6 +203,11 @@
 			isa = PBXGroup;
 			children = (
 				F4C9FAD62F69139B00F1A8E8 /* OpenWx */,
+				C0FFEE000000000000000029 /* Shared */,
+				C0FFEE00000000000000002A /* SharedWidgets */,
+				C0FFEE000000000000000006 /* OpenWxWidgets */,
+				C0FFEE000000000000000013 /* OpenWxWatch */,
+				C0FFEE000000000000000021 /* OpenWxWatchWidgets */,
 				F4CA3F852FD9D3040003EC54 /* Frameworks */,
 				F4C9FAD52F69139B00F1A8E8 /* Products */,
 			);
@@ -92,6 +219,9 @@
 				F4C9FAD42F69139B00F1A8E8 /* OpenWx.app */,
 				F4C9FAE12F69139C00F1A8E8 /* OpenWxTests.xctest */,
 				F4C9FAEB2F69139C00F1A8E8 /* OpenWxUITests.xctest */,
+				C0FFEE000000000000000002 /* OpenWxWidgets.appex */,
+				C0FFEE00000000000000000F /* OpenWxWatch.app */,
+				C0FFEE00000000000000001D /* OpenWxWatchWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -116,13 +246,17 @@
 				F4C9FAD12F69139B00F1A8E8 /* Frameworks */,
 				F4C9FAD22F69139B00F1A8E8 /* Resources */,
 				F4C9FB092F69140000F1A8E8 /* Embed Foundation Extensions */,
+				C0FFEE00000000000000001B /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C0FFEE00000000000000000A /* PBXTargetDependency */,
+				C0FFEE000000000000000017 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				F4C9FAD62F69139B00F1A8E8 /* OpenWx */,
+				C0FFEE000000000000000029 /* Shared */,
 			);
 			name = OpenWx;
 			packageProductDependencies = (
@@ -171,6 +305,79 @@
 			productReference = F4C9FAEB2F69139C00F1A8E8 /* OpenWxUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		C0FFEE000000000000000001 /* OpenWxWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE00000000000000000B /* Build configuration list for PBXNativeTarget "OpenWxWidgets" */;
+			buildPhases = (
+				C0FFEE000000000000000003 /* Sources */,
+				C0FFEE000000000000000004 /* Frameworks */,
+				C0FFEE000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0FFEE000000000000000006 /* OpenWxWidgets */,
+				C0FFEE000000000000000029 /* Shared */,
+				C0FFEE00000000000000002A /* SharedWidgets */,
+			);
+			name = OpenWxWidgets;
+			packageProductDependencies = (
+			);
+			productName = OpenWxWidgets;
+			productReference = C0FFEE000000000000000002 /* OpenWxWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C0FFEE00000000000000000E /* OpenWxWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE000000000000000018 /* Build configuration list for PBXNativeTarget "OpenWxWatch" */;
+			buildPhases = (
+				C0FFEE000000000000000010 /* Sources */,
+				C0FFEE000000000000000011 /* Frameworks */,
+				C0FFEE000000000000000012 /* Resources */,
+				C0FFEE000000000000000014 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0FFEE000000000000000025 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0FFEE000000000000000013 /* OpenWxWatch */,
+				C0FFEE000000000000000029 /* Shared */,
+			);
+			name = OpenWxWatch;
+			packageProductDependencies = (
+			);
+			productName = OpenWxWatch;
+			productReference = C0FFEE00000000000000000F /* OpenWxWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C0FFEE00000000000000001C /* OpenWxWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE000000000000000026 /* Build configuration list for PBXNativeTarget "OpenWxWatchWidgets" */;
+			buildPhases = (
+				C0FFEE00000000000000001E /* Sources */,
+				C0FFEE00000000000000001F /* Frameworks */,
+				C0FFEE000000000000000020 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0FFEE000000000000000021 /* OpenWxWatchWidgets */,
+				C0FFEE000000000000000029 /* Shared */,
+				C0FFEE00000000000000002A /* SharedWidgets */,
+			);
+			name = OpenWxWatchWidgets;
+			packageProductDependencies = (
+			);
+			productName = OpenWxWatchWidgets;
+			productReference = C0FFEE00000000000000001D /* OpenWxWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -192,6 +399,15 @@
 						CreatedOnToolsVersion = 26.3;
 						TestTargetID = F4C9FAD32F69139B00F1A8E8;
 					};
+					C0FFEE000000000000000001 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					C0FFEE00000000000000000E = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					C0FFEE00000000000000001C = {
+						CreatedOnToolsVersion = 27.0;
+					};
 				};
 			};
 			buildConfigurationList = F4C9FACF2F69139B00F1A8E8 /* Build configuration list for PBXProject "OpenWx" */;
@@ -211,6 +427,9 @@
 				F4C9FAD32F69139B00F1A8E8 /* OpenWx */,
 				F4C9FAE02F69139C00F1A8E8 /* OpenWxTests */,
 				F4C9FAEA2F69139C00F1A8E8 /* OpenWxUITests */,
+				C0FFEE000000000000000001 /* OpenWxWidgets */,
+				C0FFEE00000000000000000E /* OpenWxWatch */,
+				C0FFEE00000000000000001C /* OpenWxWatchWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -231,6 +450,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		F4C9FAE92F69139C00F1A8E8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000020 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -261,6 +501,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0FFEE000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE00000000000000001E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -273,6 +534,21 @@
 			isa = PBXTargetDependency;
 			target = F4C9FAD32F69139B00F1A8E8 /* OpenWx */;
 			targetProxy = F4C9FAEC2F69139C00F1A8E8 /* PBXContainerItemProxy */;
+		};
+		C0FFEE00000000000000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0FFEE000000000000000001 /* OpenWxWidgets */;
+			targetProxy = C0FFEE000000000000000009 /* PBXContainerItemProxy */;
+		};
+		C0FFEE000000000000000017 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0FFEE00000000000000000E /* OpenWxWatch */;
+			targetProxy = C0FFEE000000000000000016 /* PBXContainerItemProxy */;
+		};
+		C0FFEE000000000000000025 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0FFEE00000000000000001C /* OpenWxWatchWidgets */;
+			targetProxy = C0FFEE000000000000000024 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -558,6 +834,194 @@
 			};
 			name = Release;
 		};
+		C0FFEE00000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U3ZR3ZV6N4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenWx;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				CODE_SIGN_ENTITLEMENTS = OpenWxWidgets/OpenWxWidgets.entitlements;
+				INFOPLIST_FILE = OpenWxWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = None.NWSWeatherAppJS.Widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C0FFEE00000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U3ZR3ZV6N4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenWx;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				CODE_SIGN_ENTITLEMENTS = OpenWxWidgets/OpenWxWidgets.entitlements;
+				INFOPLIST_FILE = OpenWxWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = None.NWSWeatherAppJS.Widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C0FFEE000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U3ZR3ZV6N4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenWx;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = OpenWxWatch/OpenWxWatch.entitlements;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location is used to show the local NWS forecast on your Watch.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = None.NWSWeatherAppJS;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = None.NWSWeatherAppJS.watchkitapp;
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		C0FFEE00000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U3ZR3ZV6N4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenWx;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = OpenWxWatch/OpenWxWatch.entitlements;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location is used to show the local NWS forecast on your Watch.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = None.NWSWeatherAppJS;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = None.NWSWeatherAppJS.watchkitapp;
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		C0FFEE000000000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U3ZR3ZV6N4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenWx;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				CODE_SIGN_ENTITLEMENTS = OpenWxWatchWidgets/OpenWxWatchWidgets.entitlements;
+				INFOPLIST_FILE = OpenWxWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = None.NWSWeatherAppJS.watchkitapp.Widgets;
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		C0FFEE000000000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = U3ZR3ZV6N4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenWx;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				CODE_SIGN_ENTITLEMENTS = OpenWxWatchWidgets/OpenWxWatchWidgets.entitlements;
+				INFOPLIST_FILE = OpenWxWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = None.NWSWeatherAppJS.watchkitapp.Widgets;
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -593,6 +1057,33 @@
 			buildConfigurations = (
 				F4C9FAFC2F69139C00F1A8E8 /* Debug */,
 				F4C9FAFD2F69139C00F1A8E8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0FFEE00000000000000000B /* Build configuration list for PBXNativeTarget "OpenWxWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE00000000000000000C /* Debug */,
+				C0FFEE00000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0FFEE000000000000000018 /* Build configuration list for PBXNativeTarget "OpenWxWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE000000000000000019 /* Debug */,
+				C0FFEE00000000000000001A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0FFEE000000000000000026 /* Build configuration list for PBXNativeTarget "OpenWxWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE000000000000000027 /* Debug */,
+				C0FFEE000000000000000028 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
