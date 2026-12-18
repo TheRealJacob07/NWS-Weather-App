@@ -44,7 +44,8 @@ final class SimpleLocation: NSObject, ObservableObject, CLLocationManagerDelegat
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.first else { return }
+        // The last entry is the most recent fix.
+        guard let location = locations.last else { return }
         update(with: location)
     }
 
@@ -57,7 +58,10 @@ final class SimpleLocation: NSObject, ObservableObject, CLLocationManagerDelegat
 
     private func requestLocation() {
         statusMessage = "Getting your location..."
-        if let existingLocation = manager.location {
+        // Show a recent cached fix immediately, but only if it's fresh —
+        // the system can hand back a location that's hours old.
+        if let existingLocation = manager.location,
+           abs(existingLocation.timestamp.timeIntervalSinceNow) < 5 * 60 {
             update(with: existingLocation)
             return
         }

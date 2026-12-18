@@ -14,17 +14,33 @@ nonisolated enum SnapshotLoader {
         if let stored, Date().timeIntervalSince(stored.updated) < maxAge {
             return stored
         }
-        guard let stored, let lat = stored.latitude, let lon = stored.longitude else { return stored }
-        do {
-            let fresh = try await NWSLiteClient().fetchSnapshot(latitude: lat, longitude: lon, previous: stored)
-            SnapshotStore.save(fresh)
-            return fresh
-        } catch {
-            return stored
-        }
+        guard let stored, stored.hasCoordinate else { return stored }
+        // Several widgets reload together; share one network fetch.
+        return await RefreshCoordinator.shared.refresh(from: stored)
     }
 
     static var nextRefresh: Date { Date().addingTimeInterval(refreshInterval) }
+}
+
+/// Makes concurrent widget timeline reloads share a single NWS fetch.
+actor RefreshCoordinator {
+    static let shared = RefreshCoordinator()
+    private var inFlight: Task<WidgetSnapshot, Never>?
+
+    func refresh(from stored: WidgetSnapshot) async -> WidgetSnapshot {
+        if let inFlight { return await inFlight.value }
+        let task = Task<WidgetSnapshot, Never> {
+            guard let lat = stored.latitude, let lon = stored.longitude,
+                  let fresh = try? await NWSLiteClient().fetchSnapshot(latitude: lat, longitude: lon, previous: stored)
+            else { return stored }
+            SnapshotStore.save(fresh)
+            return fresh
+        }
+        inFlight = task
+        let result = await task.value
+        inFlight = nil
+        return result
+    }
 }
 
 /// The single entry type shared by all OpenWx widgets.

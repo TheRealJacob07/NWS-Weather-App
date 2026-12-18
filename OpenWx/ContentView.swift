@@ -18,6 +18,8 @@ struct ContentView: View {
     @State private var selectedAlert: WeatherAlertSummary?
     @State private var selectedMetric: WeatherMetric?
     @AppStorage("saved_locations_data") private var savedLocationsData = ""
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var lastRefresh: Date?
 
     var body: some View {
         ZStack {
@@ -144,6 +146,7 @@ struct ContentView: View {
         }
         .task(id: weatherRequestID) {
             guard let coordinate = activeCoordinate else { return }
+            lastRefresh = Date()
             await weatherService.loadWeather(latitude: coordinate.latitude, longitude: coordinate.longitude)
             async let environmentTask: Void = refreshEnvironment()
             async let intelligenceTask: Void = refreshIntelligence()
@@ -157,6 +160,14 @@ struct ContentView: View {
         }
         .onChange(of: savedLocations) { _, newValue in
             savedLocationsData = SavedLocation.encode(newValue)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Coming back after a while: re-check where we are and reload,
+            // instead of showing a forecast that may be hours old.
+            guard phase == .active, let lastRefresh,
+                  Date().timeIntervalSince(lastRefresh) > 10 * 60 else { return }
+            if activeSavedLocationID == nil { location.getLocation() }
+            Task { await refresh() }
         }
     }
 
@@ -423,6 +434,7 @@ struct ContentView: View {
 
     private func refresh() async {
         guard let coordinate = activeCoordinate else { return }
+        lastRefresh = Date()
         await weatherService.loadWeather(latitude: coordinate.latitude, longitude: coordinate.longitude)
         async let environmentTask: Void = refreshEnvironment()
         async let intelligenceTask: Void = refreshIntelligence()
